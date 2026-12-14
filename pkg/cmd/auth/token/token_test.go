@@ -251,6 +251,43 @@ func TestTokenRun(t *testing.T) {
 	}
 }
 
+func TestTokenRunRefreshWarning(t *testing.T) {
+	tests := []struct {
+		name        string
+		opts        TokenOptions
+		wantWarning bool
+	}{
+		{
+			name:        "warns by default",
+			wantWarning: true,
+		},
+		{
+			name: "no-refresh does not warn",
+			opts: TokenOptions{NoRefresh: true},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ios, _, _, stderr := iostreams.Test()
+			tt.opts.IO = ios
+
+			cfg, _ := config.NewIsolatedTestConfig(t, "")
+			login(t, cfg, "github.com", "test-user", "gho_ABCDEFG", "https", false)
+			tt.opts.Config = func() (gh.Config, error) {
+				return cfg, nil
+			}
+
+			require.NoError(t, tokenRun(&tt.opts))
+			if tt.wantWarning {
+				require.Contains(t, stderr.String(), "Do not interrupt: credentials may be refreshing")
+			} else {
+				require.NotContains(t, stderr.String(), "Do not interrupt: credentials may be refreshing")
+			}
+		})
+	}
+}
+
 func TestTokenRunSecureStorage(t *testing.T) {
 	tests := []struct {
 		name               string

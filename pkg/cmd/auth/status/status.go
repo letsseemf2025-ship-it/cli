@@ -272,6 +272,10 @@ func NewCmdStatus(f *cmdutil.Factory, runF func(*StatusOptions) error) *cobra.Co
 }
 
 func statusRun(opts *StatusOptions) error {
+	if !opts.NoRefresh {
+		shared.WarnDoNotInterruptRefresh(opts.IO)
+	}
+
 	cfg, err := opts.Config()
 	if err != nil {
 		return err

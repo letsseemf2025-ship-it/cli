@@ -1042,7 +1042,11 @@ func Test_statusRun(t *testing.T) {
 			output := replaceAll(stdout.String(), config.ConfigDir()+string(filepath.Separator), "GH_CONFIG_DIR/")
 			errorOutput := replaceAll(stderr.String(), config.ConfigDir()+string(filepath.Separator), "GH_CONFIG_DIR/")
 
-			require.Equal(t, tt.wantErrOut, errorOutput)
+			wantErrOut := tt.wantErrOut
+			if !tt.opts.NoRefresh {
+				wantErrOut = "! Do not interrupt: credentials may be refreshing\n" + wantErrOut
+			}
+			require.Equal(t, wantErrOut, errorOutput)
 			require.Equal(t, tt.wantOut, output)
 		})
 	}
@@ -1106,7 +1110,7 @@ func Test_statusRun_errorDiagnostic(t *testing.T) {
 
 					require.ErrorIs(t, statusRun(opts), cmdutil.SilentError)
 					assert.Empty(t, stdout.String())
-					wantErrOut := heredoc.Doc(`
+					wantErrOut := "! Do not interrupt: credentials may be refreshing\n" + heredoc.Doc(`
 						github.com
 						  X Failed to log in to github.com using token (GH_TOKEN)
 						  - Active account: true

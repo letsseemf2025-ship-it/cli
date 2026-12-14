@@ -7,6 +7,7 @@ import (
 
 	"github.com/MakeNowJust/heredoc"
 	"github.com/cli/cli/v2/internal/gh"
+	"github.com/cli/cli/v2/pkg/cmd/auth/shared"
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/spf13/cobra"
@@ -63,6 +64,10 @@ func NewCmdToken(f *cmdutil.Factory, runF func(*TokenOptions) error) *cobra.Comm
 }
 
 func tokenRun(opts *TokenOptions) error {
+	if !opts.NoRefresh {
+		shared.WarnDoNotInterruptRefresh(opts.IO)
+	}
+
 	cfg, err := opts.Config()
 	if err != nil {
 		return err
